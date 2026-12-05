@@ -248,3 +248,6 @@ html[dir="rtl"] .eyebrow{letter-spacing:0}
 .inst-steps li{display:flex;gap:12px;align-items:center;background:var(--sand);border-radius:12px;padding:12px 14px;font-size:16px}
 .gstep{width:30px;height:30px;border-radius:50%;background:var(--red);color:#FFF7E8;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 html[dir="rtl"] #g-next,html[dir="rtl"] #g-back{direction:rtl}
+
+/* version */
+.ver{font-size:12px;color:#8C8070;letter-spacing:.04em}

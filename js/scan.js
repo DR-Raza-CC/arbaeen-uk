@@ -143,6 +143,8 @@
   $('#start').addEventListener('click', startCam);
   $('#manual').addEventListener('submit', function (e) { e.preventDefault(); show(parse($('#code').value)); });
 
+  try { var vEl = document.getElementById('app-version'); if (vEl && window.APP_VERSION) vEl.textContent = 'Version ' + window.APP_VERSION; } catch (e) {}
+
   /* ---------- Sample codes ---------- */
   [['ARBUK:V:V0001', 'Volunteer V0001'], ['ARBUK:S:S001', 'Stall S001'], ['ARBUK:T:T0001', 'Tabarruk T0001']].forEach(function (s) {
     var qr = window.qrcode(0, 'M'); qr.addData(s[0]); qr.make();

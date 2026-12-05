@@ -26,6 +26,8 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
 
+  try { var vEl = document.getElementById('app-version'); if (vEl && window.APP_VERSION) vEl.textContent = 'Version ' + window.APP_VERSION; } catch (e) {}
+
   /* ---------- start ---------- */
   fetch('data/event.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (ev) {
     api = ev.stallsApi || '';

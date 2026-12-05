@@ -43,6 +43,18 @@ def static_tests():
             continue
         check(g, f'sw.js caches {f} (exists)', os.path.isfile(os.path.join(ROOT, f)), 'missing file in offline cache list')
 
+    g = 'Version'
+    vjs = open(os.path.join(ROOT, 'js/version.js')).read()
+    ver = re.search(r"APP_VERSION = '([\d.]+)'", vjs)
+    check(g, 'version number set in js/version.js (major.minor.patch)', ver, 'missing')
+    if ver:
+        v = ver.group(1)
+        check(g, f'offline cache name matches version {v}', f"'arbaeen-{v}'" in open(os.path.join(ROOT, 'sw.js')).read(), 'sw.js cache name differs')
+        top = re.search(r'^## ([\d.]+)', open(os.path.join(ROOT, 'CHANGELOG.md'), encoding='utf-8').read(), re.M)
+        check(g, f'CHANGELOG.md newest entry is {v}', top and top.group(1) == v, top and top.group(1))
+        for pg in ['index.html', 'scan.html', 'stall-admin.html']:
+            check(g, f'{pg} loads the version number', 'js/version.js' in open(os.path.join(ROOT, pg)).read(), 'not loaded')
+
     g = 'Manifest'
     try:
         m = json.load(open(os.path.join(ROOT, 'manifest.webmanifest')))
@@ -186,6 +198,8 @@ async def browser_tests(url, chrome):
         check(g, 'lost children shows "No active alerts"', 'No active alerts' in await pg.inner_text('#child-list'), '')
         check(g, '999 emergency line shown', '999' in await pg.inner_text('#help'), '')
         check(g, 'orange vest stewards mentioned', 'orange vest' in (await pg.inner_text('body')).lower(), '')
+        vtxt = await pg.inner_text('#app-version')
+        check(g, 'version number shown in the footer', re.fullmatch(r'Version \d+\.\d+\.\d+', vtxt.strip()), vtxt)
         check(g, 'Staff scanner link in footer', await pg.locator('footer a[href="scan.html"]').count() == 1, '')
         # section order requested by Raza: help and lost & found at the bottom
         order = await pg.evaluate("['programme','salat','speakers','route','stalls','tabarruk','volunteer','help','lost'].map(id=>document.getElementById(id).getBoundingClientRect().top+scrollY)")
@@ -517,6 +531,7 @@ async def browser_tests(url, chrome):
         pg.on('pageerror', lambda e: pg.errors.append(str(e)))
         await pg.goto(url + '/stall-admin.html', wait_until='load'); await pg.wait_for_timeout(700)
         check(g, 'admin page loads with no errors', not pg.errors, pg.errors[:2])
+        check(g, 'admin page shows the version number', 'Version' in await pg.inner_text('#app-version'), '')
         check(g, 'demo mode explained while the sheet is not connected', 'Demo mode' in await pg.inner_text('#banner'), await pg.inner_text('#banner'))
         check(g, 'waiting stall listed under "Not on the map yet"', 'S011' in await pg.inner_text('#unplaced'), await pg.inner_text('#unplaced'))
         await pg.click('#unplaced button'); await pg.wait_for_timeout(100)
@@ -579,6 +594,7 @@ async def browser_tests(url, chrome):
         g = 'Scanner'
         ctx, pg = await page((390, 844), path='/scan.html')
         check(g, 'scanner page loads with no errors', not pg.errors, pg.errors[:3])
+        check(g, 'scanner shows the version number', 'Version' in await pg.inner_text('#app-version'), '')
         check(g, '3 sample QR codes shown', await pg.locator('#samples img').count() == 3, '')
         decoded = await pg.evaluate("""async () => Promise.all([...document.querySelectorAll('#samples img')].map(async img => {
             await img.decode(); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;

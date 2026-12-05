@@ -503,6 +503,8 @@
   $$('[data-soon]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); toast(t(a.getAttribute('data-soon'))); }); });
   $$('a[href="#stall-request"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); toast(t('soon.stall')); }); });
 
+  try { var vEl = document.getElementById('app-version'); if (vEl && window.APP_VERSION) vEl.textContent = 'Version ' + window.APP_VERSION; } catch (e) {}
+
   /* ---------- Install app ---------- */
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isStandalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
